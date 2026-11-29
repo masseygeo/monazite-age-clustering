@@ -1,0 +1,247 @@
+
+from utils import analysis_zones
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.stats import norm
+
+
+
+timeline = (210, 450)
+
+
+column_text_params = {
+    'fontsize': 6, 
+    'ha': 'center', 
+    'va': 'top', 
+    'linespacing':1.1, 
+    'style': 'italic'
+    }
+
+
+# color mappeer for monazite zoning
+domain_colors = {
+    'core': '#239BA7', 
+    'overgrowth': '#ECECBB', 
+    'rim': '#E1AA36'
+    }
+
+
+# color mapper for age populations
+cluster_colors = {
+    0:'#ff595e', 
+    1:'#ff924c', 
+    2:'#ffca3a', 
+    3:'#c5ca30', 
+    4:'#8ac926', 
+    5:'#52a675',
+    6:'#1982c4',
+    7:'#4267ac',
+    8:'#6a4c93',
+    9:'#2c4875',
+    10:'#00202e',
+    -1:'#eaeaea'
+    }
+
+
+def setup_plot_by_zone(
+        methdod_label, 
+        zones=analysis_zones, 
+        timeline=timeline
+        ):
+
+    n = len(zones)
+    width_ratios = [1, 0.5, 1, 0.1] * n
+    width_ratios = width_ratios[:-1]
+
+    fig = plt.figure(figsize=(2.6*n, 5))
+    gs = fig.add_gridspec(nrows=1, ncols=len(width_ratios), width_ratios=width_ratios, wspace=0)
+
+    axes = {}
+    shared_ax = None
+
+    for i, zone in enumerate(zones):
+        zone_axes = []
+        
+        for j in range(3):
+            ax = fig.add_subplot(gs[0, i * 4 + j], sharey=shared_ax)
+            
+            ax.tick_params(axis='x', length=0)
+            if shared_ax is None:
+                shared_ax = ax
+                ax.tick_params(axis='y', labelsize=6)
+                ax.set_yticks(np.arange(timeline[0], timeline[1], 10))
+            else:
+                ax.tick_params(axis='y', labelleft=False, length=0)
+
+            if j != 1:
+                ax.grid(axis='y', color='0.5', linestyle='--', linewidth=0.25)
+                ax.set_axisbelow(True)
+
+            zone_axes.append(ax)
+
+        axes[zone] = zone_axes
+        axes[zone][1].set_title(zone, fontsize=10, weight='bold')
+
+    shared_ax.set_ylim(timeline[::-1])
+
+    fig.text(1, 0.5, methdod_label, rotation=270, ha='center', va='center', fontsize=10, fontweight='bold')
+
+    return fig, axes
+
+
+
+def plot_pdf(
+        df, 
+        ax, 
+        color_col='domain_reclassified',
+        color_map=domain_colors
+        ):
+    
+    sample_max = 0.0
+    for _, row in df.iterrows():
+        mean = row['age']                                           # sample mean
+        error = row['error']                                        # sample error (1 sigma)
+        symbology = row[color_col]                                  # symbology attribute
+        t = np.linspace(mean - 4 * error, mean + 4 * error, 100)    # 4 sigma PDF range
+        density = norm.pdf(t, mean, error)                          # calculate density curve
+        sample_max = max(sample_max, density.max())                 # update sample_max
+        color = color_map.get(symbology)
+        ax.fill_between(density, t, color=color, linewidth=0.25, edgecolor='k')
+        ax.set_xlim(0, sample_max+0.01)
+
+    ax.set_xlim(0, sample_max+0.01)
+
+    ax.tick_params(axis='x', labelbottom=False, length=0)
+
+    # text_params = {'fontsize': 6, 'transform': ax.transAxes, 'ha': 'center', 'va': 'top', 'linespacing':1.1, 'style': 'italic'}
+    ax.text(0.5, 0.997, 'Sample PDFs &\nDataset PDP', transform=ax.transAxes, **column_text_params)
+
+
+
+def plot_pdp(
+        df, 
+        ax, 
+        timeline=timeline
+        ):
+
+    ages = df['age'].to_numpy()
+    errors = df['error'].to_numpy()
+    t = np.linspace(timeline[0], timeline[-1], 1000)
+
+    ax2 = ax.twiny()
+
+    # Calculate probability density distribution
+    pdp = np.zeros_like(t)
+
+    for age, err in zip(ages, errors):
+        pdp += norm.pdf(t, loc=age, scale=err)
+
+    pdp /= len(ages)
+
+    pdp_max = pdp.max()
+
+    ax2.plot(pdp, t, linewidth=1, color='red', label='PDP')
+    ax2.set_xlim(0, pdp_max+0.001)
+    ax2.set_axis_off()
+
+
+
+def plot_compositions(
+        df, 
+        ax, 
+        var_x, 
+        var_y='age', 
+        var_symbol='domain_reclassified'
+        ):
+
+    xmin = df[var_x].min().item()
+    xmax = df[var_x].max().item()
+
+    symbols = df[var_symbol].unique()
+    for symbol in symbols:
+        subset = df[df[var_symbol] == symbol]
+        compositions = subset[var_x]
+        ages = subset[var_y]
+        ax.scatter(compositions, ages, marker='o', s=25, color=domain_colors[symbol], edgecolors='k', linewidths=0.25)
+
+    ax.margins(x=0.15, y=0)
+    ax.set_xticks([xmin, xmax])
+    ax.set_xticklabels([round(xmin, 1), round(xmax, 1)], fontsize=6, rotation=90)
+
+    labels = ax.get_xticklabels()
+    labels[0].set_ha('left')
+    labels[-1].set_ha('right')
+
+    ax.grid(axis='x', color='0.5', linestyle='--', linewidth=0.25)
+    ax.set_axisbelow(True)
+
+    ax.tick_params(axis='x', pad=-12)
+
+    # text_params = {'fontsize': 6, 'transform': ax.transAxes, 'ha': 'center', 'va': 'top', 'linespacing':1.1, 'style': 'italic'}
+    ax.text(0.5, 0.997, f"{var_x} (Wt%)", transform=ax.transAxes, **column_text_params)
+
+
+
+
+def plot_cluster_dates(
+        df, 
+        ax, 
+        var_labels='label', 
+        var_age='age', 
+        var_error='error', 
+        color_mapper=cluster_colors
+        ):
+
+    df = df.sort_values([var_labels, var_age]).copy()
+
+    clusters = df[var_labels].unique()
+
+    for cluster in clusters:
+
+        subset = df[df[var_labels] == cluster]
+        ages = subset[var_age]
+        errors = subset[var_error]
+
+        label = subset[var_labels].unique()[0]
+
+        x = 0.05
+        for age, error in zip(ages, errors):
+
+            params = {
+                'ecolor': color_mapper[label], 
+                'elinewidth': 1.5
+                }
+            ax.errorbar(x, age, yerr=error, **params)
+            x += 0.05
+
+    # text_params = {'fontsize': 6, 'transform': ax.transAxes, 'ha': 'center', 'va': 'top', 'linespacing':1.1, 'style': 'italic'}
+    ax.text(0.5, 0.997, 'Cluster WMAs\n& 95% CI', transform=ax.transAxes, **column_text_params)
+
+    ax.tick_params(axis='x', labelbottom=False, length=0)
+
+
+
+def plot_cluster_wma(
+        df_wma, 
+        ax, 
+        age_col='wma_age', 
+        ci_col='ci95', 
+        label_col='label', 
+        color_mapper=cluster_colors
+        ):
+
+    for _, row in df_wma.iterrows():
+
+        wma = row[age_col]
+        ci95 = row[ci_col]
+        label = row[label_col]
+
+        ##### plot ci95...
+        y_low = wma - ci95
+        y_high = wma + ci95
+        ax.axhspan(y_low, y_high, xmin=0, xmax=1, facecolor=color_mapper[label], alpha=0.35, edgecolor='none')
+
+        ##### plot wma...
+        ax.axhline(y=wma, xmin=0, xmax=1, color='k', linewidth=1.5, linestyle='--')
