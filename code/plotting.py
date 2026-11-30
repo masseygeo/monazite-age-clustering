@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 
 from scipy.stats import norm
 
+from matplotlib.ticker import FuncFormatter, MultipleLocator
+
 
 
 timeline = (210, 450)
@@ -245,3 +247,56 @@ def plot_cluster_wma(
 
         ##### plot wma...
         ax.axhline(y=wma, xmin=0, xmax=1, color='k', linewidth=1.5, linestyle='--')
+
+
+
+
+
+def plot_kmeans_elbow(ax, clusters, inertias, silhouettes, title=None):
+
+    # plot WCSS...
+    ax.plot(clusters, inertias, marker='o', markersize=4, color='tab:blue', label='WCSS')
+
+    # plot silhouette scores...
+    ax2 = ax.twinx()
+    ax2.plot(clusters, silhouettes, marker='^', markersize=4, color='0.75', label='Silhouette')
+
+
+    # format x axis...
+    ax.set_xlabel('Number of clusters (k)', fontsize=8)
+    ax.xaxis.set_major_locator(MultipleLocator(1))
+    ax.tick_params(axis='x', labelsize=6)
+
+
+    # format WCSS axis...
+    ax.set_ylabel('WCSS', fontsize=8)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x/1000:g}k' if abs(x) >= 1000 else f'{x:g}'))
+    ax.tick_params(axis='y', labelsize=6, labelrotation=90)
+
+
+    # format silhouette axis...
+    ax2.set_ylabel('Silhouette score', fontsize=8)
+    ax2.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:.2f}"))
+    ax2.tick_params(axis='y', labelsize=6, labelrotation=90)
+
+
+    # figure styling...
+    ax.set_title(title, fontsize=10)
+    ax.legend(fontsize=8, frameon=False, loc='upper right', bbox_to_anchor=(1, 1))
+    ax2.legend(fontsize=8, frameon=False, loc='upper right', bbox_to_anchor=(1, 0.94))
+
+
+
+def plot_gmm_bic(ax, clusters, bic, title):
+
+    ax.plot(clusters, bic, marker='o', markersize=4, color='tab:blue')
+
+    ax.set_xlabel('Number of components (k)', fontsize=8)
+    ax.xaxis.set_major_locator(MultipleLocator(1))
+    ax.tick_params(axis='x', labelsize=6)
+
+    ax.set_ylabel('BIC', fontsize=8)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{x/1000:g}k' if abs(x) >= 1000 else f'{x:g}'))
+    ax.tick_params(axis='y', labelsize=6, labelrotation=90)
+
+    ax.set_title(title, fontsize=10)

@@ -32,6 +32,22 @@ def save_labels(
 
 
 
+def reorder_cluster_labels(df, label_col='label', age_col='age'):
+
+    means = (
+        df.loc[df[label_col] != -1]
+        .groupby(label_col)[age_col]
+        .mean()
+        .sort_values()
+    )
+
+    mapper = {old: new for new, old in enumerate(means.index)}
+    mapper[-1] = -1
+
+    df[label_col] = df[label_col].map(mapper)
+
+    return df
+
 
 
 
