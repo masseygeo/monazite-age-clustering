@@ -229,7 +229,7 @@ def plot_cluster_wma(df_wma, ax, cibounds, age_col='wma_age', ci_col='ci95', lab
         stats_label = f"({round(mswd, 2)}, {round(pval, 2)}, {int(n)})"
 
         # determine text position
-        if wma >= 357 or y_top + 15 > cibounds[0]:
+        if y_top + 15 > cibounds[0]:
             y = y_bottom
             y_bottom += 15
         else:
