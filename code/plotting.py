@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 from scipy.stats import norm
 
-from matplotlib.ticker import FuncFormatter, MultipleLocator
+from matplotlib.ticker import FuncFormatter, MultipleLocator, FormatStrFormatter
 
 
 
@@ -90,7 +90,7 @@ def setup_plot_by_zone(methdod_label, zones=analysis_zones, timeline=timeline):
 
 
 
-def plot_pdf(df, ax, color_col='domain_reclassified', color_map=domain_colors):
+def plot_pdf(df, ax, color_col='domain_reclassified', color_map=domain_colors, manual_boundaries=None):
     
     sample_max = 0.0
     for _, row in df.iterrows():
@@ -103,6 +103,13 @@ def plot_pdf(df, ax, color_col='domain_reclassified', color_map=domain_colors):
         color = color_map.get(symbology)
         ax.fill_between(density, t, color=color, linewidth=0.25, edgecolor='k')
         ax.set_xlim(0, sample_max+0.01)
+
+    if manual_boundaries is not None:
+        for (lower, upper) in manual_boundaries:
+            if lower is not None:
+                ax.axhline(lower, linestyle='--', color='k')
+            if upper is not None:
+                ax.axhline(upper, linestyle='--', color='k')
 
     ax.set_xlim(0, sample_max+0.01)
     ax.tick_params(axis='x', labelbottom=False, length=0)
@@ -189,19 +196,24 @@ def plot_cluster_dates(df, ax, var_labels='label', var_age='age', var_error='err
             ax.errorbar(x, age, yerr=error, **params)
             x += 0.05
 
-    # text_params = {'fontsize': 6, 'transform': ax.transAxes, 'ha': 'center', 'va': 'top', 'linespacing':1.1, 'style': 'italic'}
     ax.text(0.5, 0.997, 'Cluster WMAs\n& 95% CI', transform=ax.transAxes, **column_text_params)
 
     ax.tick_params(axis='x', labelbottom=False, length=0)
 
 
 
-def plot_cluster_wma(df_wma, ax, age_col='wma_age', ci_col='ci95', label_col='label', color_mapper=cluster_colors):
+def plot_cluster_wma(df_wma, ax, cibounds, age_col='wma_age', ci_col='ci95', label_col='label', color_mapper=cluster_colors):
 
+    y_top = 225
+    y_bottom = cibounds[1] + 12.5
+    
     for _, row in df_wma.iterrows():
 
         wma = row[age_col]
         ci95 = row[ci_col]
+        mswd = row['mswd']
+        pval = row['p_value']
+        n = row['n']
         label = row[label_col]
 
         ##### plot ci95...
@@ -212,7 +224,32 @@ def plot_cluster_wma(df_wma, ax, age_col='wma_age', ci_col='ci95', label_col='la
         ##### plot wma...
         ax.axhline(y=wma, xmin=0, xmax=1, color='k', linewidth=1.5, linestyle='--')
 
+        ##### plot ages & stats...
+        age_label = fr"{round(wma)}$\pm${round(ci95)} Ma"
+        stats_label = f"({round(mswd, 2)}, {round(pval, 2)}, {int(n)})"
 
+        # determine text position
+        if wma >= 357 or y_top + 15 > cibounds[0]:
+            y = y_bottom
+            y_bottom += 15
+        else:
+            y = y_top
+            y_top += 15
+
+        ax.text(0.5, y, age_label, transform=ax.get_yaxis_transform(), fontsize=8, fontweight='bold', color=color_mapper[label], ha='center', va='top')
+
+        ax.text(0.5, y+7, stats_label, transform=ax.get_yaxis_transform(), fontsize=6, style='italic', ha='center', va='top')
+
+        y += 15
+
+
+# column_text_params = {
+#     'fontsize': 6, 
+#     'ha': 'center', 
+#     'va': 'top', 
+#     'linespacing':1.1, 
+#     'style': 'italic'
+#     }
 
 
 
@@ -264,3 +301,53 @@ def plot_gmm_bic(ax, clusters, bic, title):
     ax.tick_params(axis='y', labelsize=6, labelrotation=90)
 
     ax.set_title(title, fontsize=10)
+
+
+
+def plot_manual_ages(df, ax, manual_boundaries=None):
+
+    if manual_boundaries is not None:
+        plot_pdf(df, ax, manual_boundaries=manual_boundaries)
+    else:
+        plot_pdf(df, ax)
+
+    plot_pdp(df, ax)
+
+    ymin_idx = df['age'].idxmin()
+    ymax_idx = df['age'].idxmax()
+    ymin = df.loc[ymin_idx, 'age'] - (df.loc[ymin_idx, 'error']*3)
+    ymax = df.loc[ymax_idx, 'age'] + (df.loc[ymin_idx, 'error']*3)
+    ax.set_ylim(ymax, ymin)
+    ax.tick_params(axis='y', labelsize=6)
+
+
+from scipy.stats import gaussian_kde
+from matplotlib.ticker import MaxNLocator
+
+
+def plot_dbscan_epsilon(df, ax, zone, epsilon_col='error', bins=range(15)):
+    df = df.copy()
+    x = df[epsilon_col].to_numpy()
+
+    ax.hist(x, bins=bins, align='mid', edgecolor='k', linewidth=0.25)
+    ax.set_title(zone, fontsize=10)
+    ax.set_xlabel(r'EPMA domain SEM (1$\sigma$)', fontsize=8)
+    ax.set_xlim(0)
+    ax.set_xticks(bins)
+    ax.set_xticklabels(bins, fontsize=6)
+    ax.set_ylabel('Frequency', fontsize=8)
+    ax.tick_params(axis='both', labelsize=6)
+
+    ax2 = ax.twinx()
+    kde_x = np.linspace(min(bins), max(bins), 1000)
+    kde = gaussian_kde(x, bw_method=lambda kde: kde.scotts_factor() * 0.75)(kde_x)
+    kde_mode_idx = np.argmax(kde)
+    kde_mode = kde_x[kde_mode_idx]
+    kde_label = f"KDE Mode: {round(kde_mode, 2)}"
+    ax2.plot(kde_x, kde, linewidth=1, color='red')
+    ax2.axvline(kde_mode, zorder=2, linestyle='--', color='red', linewidth=1.5, label=kde_label)
+    ax2.set_ylabel('Probability density', fontsize=8)
+    ax2.set_ylim(0, kde.max() * 1.1)
+    ax2.yaxis.set_major_locator(MaxNLocator(nbins=4))
+    ax2.tick_params(axis='y', labelsize=6, rotation=90)
+    ax2.legend(frameon=False, fontsize=8, loc='upper left', bbox_to_anchor=(0.4, 1.02))
