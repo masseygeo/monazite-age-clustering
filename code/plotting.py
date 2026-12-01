@@ -47,11 +47,7 @@ cluster_colors = {
     }
 
 
-def setup_plot_by_zone(
-        methdod_label, 
-        zones=analysis_zones, 
-        timeline=timeline
-        ):
+def setup_plot_by_zone(methdod_label, zones=analysis_zones, timeline=timeline):
 
     n = len(zones)
     width_ratios = [1, 0.5, 1, 0.1] * n
@@ -94,12 +90,7 @@ def setup_plot_by_zone(
 
 
 
-def plot_pdf(
-        df, 
-        ax, 
-        color_col='domain_reclassified',
-        color_map=domain_colors
-        ):
+def plot_pdf(df, ax, color_col='domain_reclassified', color_map=domain_colors):
     
     sample_max = 0.0
     for _, row in df.iterrows():
@@ -114,19 +105,12 @@ def plot_pdf(
         ax.set_xlim(0, sample_max+0.01)
 
     ax.set_xlim(0, sample_max+0.01)
-
     ax.tick_params(axis='x', labelbottom=False, length=0)
-
-    # text_params = {'fontsize': 6, 'transform': ax.transAxes, 'ha': 'center', 'va': 'top', 'linespacing':1.1, 'style': 'italic'}
     ax.text(0.5, 0.997, 'Sample PDFs &\nDataset PDP', transform=ax.transAxes, **column_text_params)
 
 
 
-def plot_pdp(
-        df, 
-        ax, 
-        timeline=timeline
-        ):
+def plot_pdp(df, ax, timeline=timeline):
 
     ages = df['age'].to_numpy()
     errors = df['error'].to_numpy()
@@ -150,13 +134,7 @@ def plot_pdp(
 
 
 
-def plot_compositions(
-        df, 
-        ax, 
-        var_x, 
-        var_y='age', 
-        var_symbol='domain_reclassified'
-        ):
+def plot_compositions(df, ax, var_x, var_y='age', var_symbol='domain_reclassified'):
 
     xmin = df[var_x].min().item()
     xmax = df[var_x].max().item()
@@ -187,14 +165,7 @@ def plot_compositions(
 
 
 
-def plot_cluster_dates(
-        df, 
-        ax, 
-        var_labels='label', 
-        var_age='age', 
-        var_error='error', 
-        color_mapper=cluster_colors
-        ):
+def plot_cluster_dates(df, ax, var_labels='label', var_age='age', var_error='error', color_mapper=cluster_colors):
 
     df = df.sort_values([var_labels, var_age]).copy()
 
@@ -225,14 +196,7 @@ def plot_cluster_dates(
 
 
 
-def plot_cluster_wma(
-        df_wma, 
-        ax, 
-        age_col='wma_age', 
-        ci_col='ci95', 
-        label_col='label', 
-        color_mapper=cluster_colors
-        ):
+def plot_cluster_wma(df_wma, ax, age_col='wma_age', ci_col='ci95', label_col='label', color_mapper=cluster_colors):
 
     for _, row in df_wma.iterrows():
 
