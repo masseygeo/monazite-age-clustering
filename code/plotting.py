@@ -57,7 +57,7 @@ cluster_colors = {
     4:'#6a4c93',
     # 9:'#2c4875',
     5:'#00202e',
-    -1:'#eaeaea'
+    -1:'0.7'
     }
 
 
@@ -115,18 +115,18 @@ def plot_pdf(df, ax, col_title, color_col='domain_reclassified',  manual_boundar
         else:
             color = color_map[symbology]
         ax.fill_between(density, t, color=color, linewidth=0.25, edgecolor='k')
-        ax.set_xlim(0, sample_max+0.01)
+        # ax.set_xlim(0, sample_max+0.01)
 
     if manual_boundaries is not None:
         for (lower, upper) in manual_boundaries:
             if lower is not None:
-                ax.axhline(lower, linestyle='--', color='k')
+                ax.axhline(lower, linestyle=':', color='k', linewidth=0.5)
             if upper is not None:
-                ax.axhline(upper, linestyle='--', color='k')
+                ax.axhline(upper, linestyle=':', color='k', linewidth=0.5)
 
     ax.set_xlim(0, sample_max+0.01)
     ax.tick_params(axis='x', labelbottom=False, length=0)
-    ax.text(0.5, 0.997, col_title, transform=ax.transAxes, **column_text_params)
+    ax.text(0.5, 0.99, col_title, transform=ax.transAxes, bbox=dict(facecolor='white', edgecolor='none', pad=2), **column_text_params)
 
 
 
@@ -169,7 +169,7 @@ def plot_compositions(df, ax, var_x, col_title, var_y='age', var_symbol='domain_
     ax.grid(axis='x', color='0.5', linestyle='--', linewidth=0.25)
     ax.set_axisbelow(True)
     ax.tick_params(axis='x', pad=-12)
-    ax.text(0.5, 0.997, col_title, transform=ax.transAxes, **column_text_params)
+    ax.text(0.5, 0.99, col_title, transform=ax.transAxes, bbox=dict(facecolor='white', edgecolor='none', pad=2), **column_text_params)
 
 
 
@@ -188,7 +188,7 @@ def plot_cluster_dates(df, ax, col_title, var_labels='label', var_age='age', var
             params = {'ecolor': color_mapper[label], 'elinewidth': 1.5}
             ax.errorbar(x, age, yerr=error, **params)
             x += 0.05
-    ax.text(0.5, 0.997, col_title, transform=ax.transAxes, **column_text_params)
+    ax.text(0.5, 0.99, col_title, transform=ax.transAxes, bbox=dict(facecolor='white', edgecolor='none', pad=2), **column_text_params)
     ax.tick_params(axis='x', labelbottom=False, length=0)
 
 
@@ -347,7 +347,7 @@ def plot_y_boxplot(ax, values, y, height=10):
 
 
 
-def plot_cluster_characteristics(df, df_wma, ax, zoning_colors=domain_colors, label_col='label', zoning_col='domain_reclassified', composition_col='Y', color_mapper=cluster_colors, min_samples=3):
+def plot_cluster_characteristics(df, df_wma, ax, col_title, zoning_colors=domain_colors, label_col='label', zoning_col='domain_reclassified', composition_col='Y', color_mapper=cluster_colors, min_samples=3):
 
     ##### identify clusters...
     counts = df[label_col].value_counts()
@@ -383,4 +383,32 @@ def plot_cluster_characteristics(df, df_wma, ax, zoning_colors=domain_colors, la
 
         ax.text(0.5, y - 13, f'{wma:.0f} Ma', transform=ax.get_yaxis_transform(), fontsize=8, fontweight='bold', color=color_mapper[label], ha='center', va='bottom')
 
-    ax.text(0.5, 0.997, 'Zoning\nProp. & Y', transform=ax.transAxes, **column_text_params)
+    ax.text(0.5, 0.99, col_title, transform=ax.transAxes, bbox=dict(facecolor='white', edgecolor='none', pad=2), **column_text_params)
+
+
+
+def plot_gmm_components(df_components, ax, weight_threshold=0.07):
+
+    df_components = df_components[df_components['weight'] >= weight_threshold]
+    ax2 = ax.twiny()
+
+    for row in df_components.itertuples(index=False):
+        mean = row.mean
+        std = row.std
+        weight = row.weight
+
+        t = np.linspace(mean - 4 * std, mean + 4 * std, 100)
+        density = weight * norm.pdf(t, loc=mean, scale=std)
+
+        ax2.plot(
+            density, t,
+            linestyle=(0, (5, 2, 2, 2)),
+            color='k'
+        )
+
+    ax2.set_xlim(left=0)
+    ax2.set_autoscaley_on(False)
+    ax2.xaxis.set_visible(False)
+    # ax_gmm.set_xlim(0, ax_gmm.get_xlim()[1] * 2)
+
+    # return ax2
