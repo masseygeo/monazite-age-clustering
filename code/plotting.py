@@ -353,7 +353,9 @@ def plot_cluster_characteristics(df, df_wma, ax, col_title, zoning_colors=domain
     counts = df[label_col].value_counts()
     labels = sorted(counts[(counts >= min_samples) & (counts.index != -1)].index)
     n_clusters = len(labels)
+
     if n_clusters == 0:
+        ax.set_xticks([])
         return
 
     ##### setup axes...
@@ -400,15 +402,8 @@ def plot_gmm_components(df_components, ax, weight_threshold=0.07):
         t = np.linspace(mean - 4 * std, mean + 4 * std, 100)
         density = weight * norm.pdf(t, loc=mean, scale=std)
 
-        ax2.plot(
-            density, t,
-            linestyle=(0, (5, 2, 2, 2)),
-            color='k'
-        )
+        ax2.plot(density, t, linestyle=(0, (5, 2, 2, 2)), color='k')
 
     ax2.set_xlim(left=0)
     ax2.set_autoscaley_on(False)
     ax2.xaxis.set_visible(False)
-    # ax_gmm.set_xlim(0, ax_gmm.get_xlim()[1] * 2)
-
-    # return ax2
