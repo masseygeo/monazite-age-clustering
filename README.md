@@ -31,15 +31,18 @@ You're now ready to run the notebooks!
   - [`geochronology.py`](code/geochronology.py) - Python functions for [Isoplot](https://www.bgc.org/isoplot) weighted mean and statistical calculations.
   - [`plotting.py`](code/plotting.py) - Python functions for model selection and summary figures.
   - [`utils.py`](code/utils.py) - Python functions for implementation utilities and global variables.
+
 - [`data/`](data)
    - [`mnz_compiled.csv`](data/mnz_compiled.csv) - Original dataset.
    - [`mnz_cleaned.csv`](data/mnz_cleaned.csv) - Cleaned dataset used for analysis.
+
 - [`results/`](results)
    - `*_ages.csv` - Weighted mean ages and statistics for age groups identified with each method.
    - `*_labels.csv` - Age group assignments of each method.
    - `*_selection.svg` - Manually selected group boundaries and model selection criteria.
    - `*_summary.svg` - Geochronology, monazite, and age group statistics for each method. 
    - [`gmm_components.csv`](results/gmm_components.csv) - Identified Gaussian component statistics.
+
 - [`environment.yml`](environment.yml) - Reproducible environment specification.
 
 
