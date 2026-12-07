@@ -58,7 +58,7 @@ The original EPMA monazite geochronological and compositional dataset is cleaned
 Check out [`01_data_preprocessing.ipynb`](code/01_data_preprocessing.ipynb) for the complete implementation. 
 
 ## Age Cluster Analysis
-Four methods are applied to identify age populations across five structural zones across the Palmer Zone of Transpression in the New England Appalachians. Weighted mean ages and associated statistics follow [Ludwig (2012)](https://www.bgc.org/isoplot) and aid in distinguishing discrete growth episodes from potentially protracted or episodic monazite growth. See [`02_cluster_id.ipynb`](code/02_cluster_id.ipynb) for the actual clustering implementations and [`03_cluster_viz.ipynb`](code/03_cluster_viz.ipynb) for visualization of the results.
+Four methods are applied to identify age populations across five structural zones across the Palmer Zone of Transpression in the New England Appalachians. Weighted mean ages and associated statistics follow [Isoplot (Ludwig, 2012)](https://www.bgc.org/isoplot). See [`02_cluster_id.ipynb`](code/02_cluster_id.ipynb) for the actual clustering implementations and [`03_cluster_viz.ipynb`](code/03_cluster_viz.ipynb) for visualization of the results.
 
 ### Manual Grouping
 Age populations are defined manually through integrated evaluation of age probability density distributions, monazite zoning habits, Y concentrations, and weighted mean ages and associated statistics.
