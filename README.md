@@ -25,7 +25,7 @@ You're now ready to run the notebooks!
 - [`code/`](code)
   - [`01_data_preprocessing.ipynb`](code/01_data_preprocessing.ipynb) - Jupyter notebook for data pre-processing.
   - [`02_cluster_id.ipynb`](code/02_cluster_id.ipynb) - Jupyter notebook for age cluster identification.
-  - [`03_cluster_viz.ipynb`](code/03_cluster_viz.ipynb) - Jupyter notebook for monazite, geochronology, and cluster visualization.
+  - [`03_cluster_viz.ipynb`](code/03_cluster_viz.ipynb) - Jupyter notebook for age cluster analysis visualization.
   - [`eda.ipynb`](code/eda.ipynb) - Jupyter notebook for exploratory data analysis.
   - [`clustering.py`](code/clustering.py) - Python functions for cluster identification and labeling.
   - [`geochronology.py`](code/geochronology.py) - Python functions for [Isoplot](https://www.bgc.org/isoplot) weighted mean and statistical calculations.
