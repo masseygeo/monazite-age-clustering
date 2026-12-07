@@ -23,14 +23,24 @@ You're now ready to run the notebooks!
 
 # Navigating the Repository
 - [`code/`](code)
-  - [01_data_preprocessing.ipynb]()
-  - [02_cluster_id.ipynb]()
-  - [03_cluster_viz.ipynb]()
-  - 
+  - [`01_data_preprocessing.ipynb`](code/01_data_preprocessing.ipynb) - Jupyter notebook for data pre-processing.
+  - [`02_cluster_id.ipynb`](code/02_cluster_id.ipynb) - Jupyter notebook for age cluster identification.
+  - [`03_cluster_viz.ipynb`](code/03_cluster_viz.ipynb) - Jupyter notebook for monazite, geochronology, and cluster visualization.
+  - [`eda.ipynb`](code/eda.ipynb) - Jupyter notebook for exploratory data analysis.
+  - [`clustering.py`](code/clustering.py) - Python functions for cluster identification and labeling.
+  - [`geochronology.py`](code/geochronology.py) - Python functions for [Isoplot](https://www.bgc.org/isoplot) weighted mean and statistical calculations.
+  - [`plotting.py`](code/plotting.py) - Python functions for model selection and summary figures.
+  - [`utils.py`](code/utils.py) - Python functions for implementation utilities and global variables.
 - [`data/`](data)
+   - [`mnz_compiled.csv`](data/mnz_compiled.csv) - Original dataset.
+   - [`mnz_cleaned.csv`](data/mnz_cleaned.csv) - Cleaned dataset used for analysis.
 - [`results/`](results)
-- [`README.md`](README.md)
-- [`environment.yml`](environment.yml)
+   - `*_ages.csv` - Weighted mean ages and statistics for age groups identified with each method.
+   - `*_labels.csv` - Age group assignments of each method.
+   - `*_selection.svg` - Manually selected group boundaries and model selection criteria.
+   - `*_summary.svg` - Geochronology, monazite, and age group statistics for each method. 
+   - [`gmm_components.csv`](results/gmm_components.csv) - Identified Gaussian component statistics.
+- [`environment.yml`](environment.yml) - Reproducible environment specification.
 
 
 # Analytical Workflow
