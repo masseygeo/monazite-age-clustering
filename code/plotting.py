@@ -5,8 +5,9 @@ import numpy as np
 from scipy.stats import norm, gaussian_kde
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter, MultipleLocator, MaxNLocator
-
-
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
+from matplotlib.legend_handler import HandlerBase
 
 timeline = (210, 450)
 
@@ -386,3 +387,163 @@ def plot_gmm_components(df_components, ax, weight_threshold=0.07):
     ax2.set_xlim(left=0)
     ax2.set_autoscaley_on(False)
     ax2.xaxis.set_visible(False)
+
+
+
+
+class LegendSymbol:
+    def __init__(self, kind):
+        self.kind = kind
+
+
+class LegendSymbol:
+    def __init__(self, kind, color=None):
+        self.kind = kind
+        self.color = color
+
+
+class LegendSymbolHandler(HandlerBase):
+    def create_artists(self, legend, orig_handle,xdescent, ydescent, width, height,fontsize, trans):
+
+        x = -xdescent
+        y = -ydescent
+        w = width
+        h = height
+        kind = orig_handle.kind
+        artists = []
+
+        ##### helper functions...
+        def line(xs, ys, **kwargs):
+            return Line2D(x + np.asarray(xs) * w,y + np.asarray(ys) * h,transform=trans, **kwargs)
+
+        def rect(x0, y0, dx, dy, **kwargs):
+            return Rectangle((x + x0*w, y + y0*h),dx*w, dy*h,transform=trans, **kwargs)
+
+        ##### zoning color patches...
+        if kind == 'patch':
+            size = h * 0.6
+            artists.append(Rectangle((x + (w-size)/2, y + (h-size)/2),size, size,facecolor=orig_handle.color,edgecolor='k',linewidth=0.25,transform=trans))
+
+        ##### individual PDF...
+        elif kind == 'pdf':
+            t = np.linspace(0, 1, 100)
+            density = np.exp(-0.5 * ((t-0.5)/0.15)**2)
+            xs = np.concatenate(([0], density*0.85, [0]))
+            ys = np.concatenate(([0], t, [1]))
+            artists.append(plt.Polygon(np.column_stack((x + xs*w, y + ys*h)), facecolor='none', edgecolor='k',linewidth=0.25,transform=trans))
+
+        ##### cluster colors...
+        elif kind == 'clusters':
+            colors = [c for label, c in cluster_colors.items()if label != -1]
+            n = len(colors)
+            size = h * 0.6          # same size as zoning patches
+            gap = size * 0.25       # spacing between patches
+            total_width = n * size + (n - 1) * gap
+            x0 = x + (w - total_width) / 2
+            y0 = y + (h - size) / 2
+            for i, color in enumerate(colors):
+                artists.append(Rectangle((x0 + i * (size + gap), y0),size, size, facecolor=color, edgecolor='k', linewidth=0.25, transform=trans))
+
+
+        ##### weighted mean age & CI...
+        elif kind == 'wma':
+            artists.append(rect(0, 0.1, 1, 0.8, facecolor=cluster_colors[0], alpha=0.35, edgecolor='none'))
+            artists.append(line([0, 1], [0.5, 0.5],color='k', linestyle='--', linewidth=1.5))
+
+        ##### individual date & uncertainty...
+        elif kind == 'errorbar':
+            artists.append(line([0.5, 0.5], [0, 1],color=cluster_colors[0], linewidth=1.5))
+
+        ##### zoning proportions...
+        elif kind == 'zoning':
+            proportions = [0.25, 0.50, 0.25]
+            left = 0
+            for color, p in zip(domain_colors.values(), proportions):
+                artists.append(rect(left, 0.1, p, 0.8,facecolor=color,edgecolor='k', linewidth=0.25))
+                left += p
+
+        ##### Y boxplot...
+        elif kind == 'boxplot':
+            artists.extend([
+                line([0.05, 0.95], [0.5, 0.5],
+                     color='k', linewidth=0.5),
+
+                line([0.05, 0.05], [0.25, 0.75],
+                     color='k', linewidth=0.5),
+
+                line([0.95, 0.95], [0.25, 0.75],
+                     color='k', linewidth=0.5),
+
+                rect(0.25, 0.1, 0.50, 0.8,
+                     facecolor='0.7',
+                     edgecolor='k', linewidth=0.5),
+
+                line([0.55, 0.55], [0.1, 0.9],
+                     color='k', linewidth=0.5)
+            ])
+
+        return artists
+
+
+
+
+def plot_figure_legend(fig, method='all', ncol=7, fontsize=7, bbox_to_anchor=(0.5, 0)):
+
+    method = method.lower()
+    handles = []
+    labels = []
+
+    ##### helper function...
+    def add(handle, label):
+        handles.append(handle)
+        labels.append(label)
+
+    ##### monazite zoning colors...
+    for domain, color in domain_colors.items():
+        add( LegendSymbol('patch', color=color), domain.capitalize())
+
+    ##### unassigned analyses...
+    add(LegendSymbol('patch', color='#eaeaea'),'Unassigned')
+
+    ##### individual PDFs...
+    add(LegendSymbol('pdf'), 'Sample date PDF')
+
+    ##### age population colors...
+    add(LegendSymbol('clusters'), 'Age population assignments')
+
+    ##### manual grouping...
+    if method in ['manual', 'all']:
+        add(Line2D([], [], color='red', linewidth=1),'Dataset PDP')
+        add(Line2D([], [], color='k', linestyle=':', linewidth=0.5),'Manual population boundary')
+        add(Line2D([], [], marker='o', linestyle='none',markerfacecolor=domain_colors['core'],markeredgecolor='k', markeredgewidth=0.25,markersize=4),'Sample Y concentration')
+
+    ##### clustering methods...
+    if method in ['k-means', 'gmm', 'dbscan', 'all']:
+        add(LegendSymbol('zoning'),'Relative zoning proportions')
+        add(LegendSymbol('boxplot'),'Y distribution (median wt%)')
+
+    ##### GMM components...
+    if method in ['gmm', 'all']:
+        add(Line2D([], [], color='k',linestyle=(0, (5, 2, 2, 2))),'Gaussian component')
+
+    ##### geochronology...
+    add(LegendSymbol('errorbar'),r'Sample date$\pm$1$\sigma$')
+    add(LegendSymbol('wma'),r'WMA$\pm$95% CI')
+
+    ##### create figure legend...
+    legend = fig.legend(
+        handles, labels,
+        handler_map={LegendSymbol: LegendSymbolHandler()},
+        loc='upper center',
+        bbox_to_anchor=bbox_to_anchor,
+        ncol=ncol,
+        fontsize=fontsize,
+        frameon=False,
+        handlelength=4.5,
+        handleheight=1.4,
+        handletextpad=0.6,
+        columnspacing=1.5,
+        labelspacing=0.4
+    )
+
+    return legend
