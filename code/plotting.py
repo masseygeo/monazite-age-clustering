@@ -28,34 +28,13 @@ domain_colors = {
     }
 
 
-# # color mapper for age populations
-# cluster_colors = {
-#     0:'#ff595e', 
-#     1:'#ff924c', 
-#     2:'#ffca3a', 
-#     3:'#c5ca30', 
-#     4:'#8ac926', 
-#     5:'#52a675',
-#     6:'#1982c4',
-#     7:'#4267ac',
-#     8:'#6a4c93',
-#     9:'#2c4875',
-#     10:'#00202e',
-#     -1:'#eaeaea'
-#     }
-
 # color mapper for age populations
 cluster_colors = {
     0:'#ff595e', 
     1:'#ff924c', 
-    # 2:'#ffca3a', 
-    # 3:'#c5ca30', 
-    # 4:'#8ac926', 
     2:'#52a675',
     3:'#1982c4',
-    # 7:'#4267ac',
     4:'#6a4c93',
-    # 9:'#2c4875',
     5:'#00202e',
     -1:'0.7'
     }
