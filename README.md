@@ -5,16 +5,22 @@ A Python-based workflow for identifying and characterizing monazite age populati
 
 ## Installation & Reproducibility
 1. Install [Miniconda](https://www.anaconda.com/docs/getting-started/concepts/anaconda-or-miniconda#miniconda) if Conda is not already installed.
-2. Clone the repository.
-3. Navigate to the repository directory through your terminal...
+2. Clone the repository...
+   - Option 1. Download from this website through ***Code > Download ZIP*** and extract to your machine.
+   - Option 2. Install [GitHub Desktop](https://github.com/desktop) and clone the repository.
+   - Option 3. Install [Git](https://git-scm.com/install/) and clone from command line.
+     ```bash
+     git clone https://github.com/masseygeo/monazite-age-clustering.git
+     ```
+4. Navigate to the repository directory through your terminal...
    ```bash
    cd monazite-age-clustering
    ```
-4. Create the Conda environment...
+5. Create the Conda environment...
    ```bash
    conda env create -f environment.yml
    ```
-5. Activate the environment...
+6. Activate the environment...
    ```bash
    conda activate monazite
    ```
