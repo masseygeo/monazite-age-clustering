@@ -14,7 +14,7 @@ A Python-based workflow for identifying and characterizing monazite age populati
      ```
 4. Navigate to the repository directory through your terminal...
    ```bash
-   cd monazite-age-clustering
+   cd <YOUR PATH TO monazite-age-clustering>
    ```
 5. Create the Conda environment...
    ```bash
